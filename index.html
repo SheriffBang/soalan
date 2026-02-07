@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soalan Khas</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0;
+            background-image: url('https://png.pngtree.com/png-clipart/20240308/original/pngtree-gay-couple-hugging-and-kissing-png-image_14546956.png');
+            background-size: contain; background-position: center; background-repeat: no-repeat;
+            background-color: #fce4ec; 
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.85); padding: 2.5rem; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center;
+            max-width: 400px; width: 90%; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3); position: relative; z-index: 1;
+        }
+        #login-section input {
+            padding: 10px; border-radius: 10px; border: 1px solid #ff4081;
+            margin-bottom: 15px; width: 80%; font-size: 1rem; outline: none;
+        }
+        h2 { color: #d81b60; margin-bottom: 1.5rem; font-size: 1.6rem; }
+        .btn-container { display: flex; gap: 15px; justify-content: center; align-items: center; min-height: 150px; }
+        button {
+            padding: 12px 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer;
+            border: none; border-radius: 50px; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .btn-ya { background-color: #ff4081; color: white; z-index: 2; }
+        .btn-tidak { background-color: #9e9e9e; color: white; white-space: nowrap; }
+        .btn-login { background-color: #d81b60; color: white; margin-top: 10px; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; opacity: 0.5; }
+        #mesej { margin-top: 25px; font-size: 1.2rem; color: #ad1457; font-weight: bold; }
+        #overlay-img {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 300px; height: 300px; object-fit: cover; border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 100; opacity: 0;
+            transition: opacity 0.50s ease-in; 
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="boomAudio" src="https://www.myinstants.com/media/sounds/vine-boom.mp3"></audio>
+    <audio id="specialAudio" src="https://files.catbox.moe/38edo3.mp3"></audio>
+    <audio id="yaAudio" src="https://files.catbox.moe/u3un95.mp3"></audio>
+    <img id="overlay-img" src="" alt="Reaksi">
+
+    <div class="card">
+        <div id="login-section">
+            <h2>Letok Namo Ori<br>cth.Ashraf</h2>
+            <input type="text" id="userName" placeholder="Namo sayo...">
+            <br>
+            <button class="btn-login" onclick="mulaSoalan()">Gas</button>
+        </div>
+        <div id="question-section" style="display: none;">
+            <h2 id="soalan"></h2>
+            <div class="btn-container">
+                <button class="btn-ya" id="btnYa" onclick="jawapan('Meme la!')">Meme la!</button>
+                <button class="btn-tidak" id="btnTidak" onclick="tampilGambar()">dok</button>
+            </div>
+            <p id="mesej"></p>
+        </div>
+    </div>
+
+    <script>
+        let klikTidak = 0;
+        let ukuranYa = 1;
+        let ukuranTidak = 1;
+        let specialSoundPlayed = false;
+        let namaSimpanan = "";
+        const hadKlik = 3;
+        const namaDibenarkan = ["Hasif", "Adam", "Bhai", "Shahrul", "Afiq", "Danish", "Airil", "Layyin", "Mubin", "Admin"];
+        const senaraiGambar = ["https://files.catbox.moe/pgddq5.jpeg", "https://files.catbox.moe/idv1vt.jpeg", "https://files.catbox.moe/zxjcqy.jpeg"];
+
+        function hantarKeGoogleForm(jawapanUser) {
+            // URL BARU YANG DIKEMASKINI
+            const urlBorang = "https://docs.google.com/forms/u/0/d/e/1FAIpQLSeu6Hk9jNidvF1D8k-U70f2hD0uB39p6M7E8E6H5-i6Wj-qGg/formResponse";
+            const entryNama = "entry.1709971842";
+            const entryJawapan = "entry.1492061545";
+
+            const formData = new FormData();
+            formData.append(entryNama, namaSimpanan);
+            formData.append(entryJawapan, jawapanUser);
+
+            fetch(urlBorang, {
+                method: "POST",
+                mode: "no-cors",
+                body: formData
+            }).catch(e => console.log("Hantar!"));
+        }
+
+        function mulaSoalan() {
+            const namaInput = document.getElementById('userName').value.trim();
+            const dibenarkan = namaDibenarkan.some(n => n.toLowerCase() === namaInput.toLowerCase());
+            if (dibenarkan) {
+                namaSimpanan = namaDibenarkan.find(n => n.toLowerCase() === namaInput.toLowerCase());
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('question-section').style.display = 'block';
+                document.getElementById('soalan').innerText = `Adakah anda gay, ${namaSimpanan}? ❤️`;
+                hantarKeGoogleForm("Telah Login");
+            } else {
+                alert("Nama anda tidak tersenarai!");
+            }
+        }
+
+        function jawapan(p) {
+            document.getElementById('yaAudio').play();
+            document.getElementById('mesej').innerText = `${namaSimpanan}, Aku oyak doh 🥰`;
+            hantarKeGoogleForm("SAYANG (YA)");
+            document.getElementById('btnYa').style.transform = "scale(1)";
+            document.getElementById('btnTidak').style.display = "none";
+        }
+
+        function tampilGambar() {
+            if (klikTidak >= hadKlik) return;
+            const img = document.getElementById('overlay-img');
+            const btnTidak = document.getElementById('btnTidak');
+            const btnYa = document.getElementById('btnYa');
+            klikTidak++;
+            ukuranYa += 0.5; ukuranTidak -= 0.25;
+            btnYa.style.transform = `scale(${ukuranYa})`;
+            btnTidak.style.transform = `scale(${ukuranTidak})`;
+            let baki = hadKlik - klikTidak;
+            btnTidak.innerText = baki > 0 ? `dok (${baki})` : "X";
+            document.getElementById('mesej').innerText = `lipak mu ${namaSimpanan}...`;
+            let index = (klikTidak - 1) % senaraiGambar.length;
+            img.src = senaraiGambar[index];
+            if (index === 1 && !specialSoundPlayed) {
+                document.getElementById('specialAudio').play();
+                specialSoundPlayed = true;
+            } else {
+                document.getElementById('boomAudio').play();
+            }
+            hantarKeGoogleForm(`Tidak - Klik ke-${klikTidak}`);
+            if (klikTidak >= hadKlik) {
+                btnTidak.disabled = true;
+                btnTidak.style.opacity = "0.2";
+            }
+            img.style.display = 'block';
+            setTimeout(() => { img.style.opacity = '1'; }, 10);
+            setTimeout(() => { img.style.opacity = '0'; setTimeout(() => { img.style.display = 'none'; }, 500); }, 2000);
+        }
+    </script>
+</body>
+</html>
